@@ -35,3 +35,10 @@ python3 -m http.server 8000
 ## Releasing changes
 
 GitHub Pages caches files for about 10 minutes. After changing CSS or JS, bump the `?v=` number on `site.css` and `main.js` in `index.html` (main.js passes it on to the 3D scenes) so visitors get the new files straight away.
+
+## Browser and device support
+
+- Tested with an automated Chromium matrix (Chrome, Edge, Brave and Opera share this engine) from a 280px foldable to a 3840px 4K screen: no horizontal overflow, no overlapping hero text, no console errors. The test script lives outside the repo; ask Claude to re-run it after layout changes.
+- Safari/iOS: import-map polyfill (es-module-shims) for iOS < 16.4, vh fallbacks for svh, -webkit- prefixes for backdrop-filter and background-clip:text, measured SVG line lengths.
+- No WebGL2 (very old devices or GPU blocked): the 3D is skipped and a CSS glow stands in (`.no3d`).
+- Phones and machines with 4 cores or fewer get a lighter 3D scene.

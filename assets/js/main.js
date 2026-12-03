@@ -19,7 +19,10 @@ function drawConns() {
     const d = Math.abs(b - a) < 1
       ? `M${a} 0V${h}`
       : `M${a} 0V${m - r}Q${a} ${m} ${a + dir * r} ${m}H${b - dir * r}Q${b} ${m} ${b} ${m + r}V${h}`;
-    c.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" pathLength="1"/><circle cx="${a}" cy="3" r="3.5"/><path class="cap" d="M${b - 9} ${h - 1}H${b + 9}"/></svg>`;
+    c.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="line" d="${d}"/><circle cx="${a}" cy="3" r="3.5"/><path class="cap" d="M${b - 9} ${h - 1}H${b + 9}"/></svg>`;
+    // measured length drives the draw-on animation (more reliable than pathLength in older Safari)
+    const line = c.querySelector('.line');
+    c.style.setProperty('--L', Math.ceil(line.getTotalLength()) + 1);
   }
 }
 drawConns();
@@ -65,12 +68,14 @@ addEventListener('pointermove', e => {
 
 /* ---------- 3D (loaded separately so the page works even if WebGL fails) ---------- */
 const ticks = [];
+const hasGL = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+if (!hasGL) document.documentElement.classList.add('no3d');
 const ver = new URL(import.meta.url).search; // cache-busting tag from index.html
 const load = async (path, fn, id) => {
   try { const m = await import(path + ver); ticks.push(m[fn](document.getElementById(id))); }
-  catch (err) { console.error(`[gcci] ${fn} failed`, err); }
+  catch (err) { document.documentElement.classList.add('no3d'); console.warn(`[gcci] ${fn} unavailable, using fallback`, err); }
 };
-await Promise.all([load('./hero.js', 'initHero', 'heroFig'), load('./field.js', 'initField', 'fieldFig')]);
+if (hasGL) await Promise.all([load('./hero.js', 'initHero', 'heroFig'), load('./field.js', 'initField', 'fieldFig')]);
 let last = performance.now();
 const loop = now => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;

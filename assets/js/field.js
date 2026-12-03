@@ -32,7 +32,8 @@ function softDisc(col) {
 }
 
 export function initField(el) {
-  const small = matchMedia('(max-width: 760px)').matches;
+  // lighter scene on phones and low-powered devices
+  const small = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.toneMapping = THREE.NeutralToneMapping;

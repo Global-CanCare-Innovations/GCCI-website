@@ -53,7 +53,8 @@ function blob(radius, detail, amp, seed = 0) {
 }
 
 export function initHero(el) {
-  const small = matchMedia('(max-width: 760px)').matches;
+  // lighter scene on phones and low-powered devices
+  const small = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const DPR = Math.min(devicePixelRatio, small ? 1.5 : 1.75);
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(DPR);
@@ -217,7 +218,7 @@ export function initHero(el) {
 
   return (dt, time) => {
     if (!visible) return;
-    const reduce = state.reduce, wide = cam.aspect > 1.05;
+    const reduce = state.reduce, wide = innerWidth > 900 && cam.aspect > 1.05; // matches the CSS layout breakpoint
     const sp = reduce ? 0 : 1;
 
     // composition + interaction
@@ -225,9 +226,10 @@ export function initHero(el) {
     const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z, halfW = halfH * cam.aspect;
     // portrait screens: smaller cell in the top third, clear of the nav and the headline
     // wide screens: centred between the two halves of the headline
-    const fitS = wide ? clamp(0.56 + (cam.aspect - 1) * 0.3, 0.6, 0.8) : clamp(halfW * 0.68 / R, 0.4, 0.66);
+    // portrait / narrow: the cell owns the top ~40% and stays clear of the stacked headline
+    const fitS = wide ? clamp(0.56 + (cam.aspect - 1) * 0.3, 0.6, 0.8) : clamp(Math.min(halfW * 0.68, halfH * 0.36) / R, 0.32, 0.66);
     const tx = 0;
-    const ty = (wide ? 0.08 : halfH - R * fitS - 0.55) + state.heroP * 1.8;
+    const ty = (wide ? 0.08 : halfH - R * fitS - 0.42) + state.heroP * 1.8;
     cellG.position.x = lerp(cellG.position.x, tx, 0.06);
     cellG.position.y = lerp(cellG.position.y, ty, 0.08);
     cellG.scale.setScalar(fitS * (1 + Math.sin(time * 0.7) * 0.008 * sp));
