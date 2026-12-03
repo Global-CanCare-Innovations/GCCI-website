@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { state, lerp, clamp, ss, back } from './state.js';
 
 const V = THREE.Vector3, UP = new V(0, 1, 0);
-const INK = new THREE.Color(0x0c1719), BLUE = new THREE.Color(0x2f6bff);
+const INK = new THREE.Color(0x0b2531), BLUE = new THREE.Color(0x4d6fd6);
 
 const VS = `uniform float uTime;uniform float uAmp;varying vec3 vN;varying vec3 vV;varying float vD;
 float n3(vec3 p){return sin(p.x*2.1+uTime*.6)*sin(p.y*2.7+uTime*.5)*sin(p.z*2.3+uTime*.7);}
@@ -23,7 +23,7 @@ const cellMat = (base, rim, amp) => new THREE.ShaderMaterial({
 function glowTex() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(47,107,255,1)'); gr.addColorStop(0.22, 'rgba(47,107,255,.5)'); gr.addColorStop(1, 'rgba(47,107,255,0)');
+  gr.addColorStop(0, 'rgba(77,111,214,1)'); gr.addColorStop(0.22, 'rgba(77,111,214,.5)'); gr.addColorStop(1, 'rgba(77,111,214,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -47,47 +47,47 @@ export function initStory(el) {
   const sprite = (s, o) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, transparent: true, depthWrite: false, opacity: o })); m.scale.set(s, s, 1); return m; };
 
   const root = new THREE.Group(); scene.add(root);
-  const memb = new THREE.Mesh(new THREE.IcosahedronGeometry(8, 48), cellMat('#e3e9ec', '#2f6bff', 0.05));
+  const memb = new THREE.Mesh(new THREE.IcosahedronGeometry(8, 48), cellMat('#ebe6dc', '#4d6fd6', 0.05));
   memb.position.set(0, -9.6, 0); root.add(memb);
-  const dm = new THREE.MeshStandardMaterial({ color: 0x8a979b, roughness: 0.45 });
+  const dm = new THREE.MeshStandardMaterial({ color: 0xa8a294, roughness: 0.45 });
   for (let i = 0; i < 1400; i++) {
     const y = 1 - (i + 0.5) / 1400 * 2; if (y < 0.945 || y > 0.9985) continue;
     const r = Math.sqrt(1 - y * y), th = i * 2.39996, n = new V(Math.cos(th) * r, y, Math.sin(th) * r);
     const o = receptor(0.35, 0.07, dm); o.position.copy(n).multiplyScalar(7.98).add(memb.position);
     o.quaternion.setFromUnitVectors(UP, n); root.add(o);
   }
-  const rm = new THREE.MeshPhysicalMaterial({ color: 0x0c1719, roughness: 0.35, clearcoat: 0.6 });
+  const rm = new THREE.MeshPhysicalMaterial({ color: 0x0b2531, roughness: 0.35, clearcoat: 0.6 });
   const rec = receptor(0.9, 0.17, rm); rec.position.set(0, -1.6, 0); root.add(rec);
   const halo = sprite(1.4, 0); halo.position.set(0, -0.6, 0); root.add(halo);
 
   const chain = new THREE.Group(); root.add(chain);
-  const lm = new THREE.MeshPhysicalMaterial({ color: 0x3c4b51, roughness: 0.3, clearcoat: 0.5 });
+  const lm = new THREE.MeshPhysicalMaterial({ color: 0x2f4a56, roughness: 0.3, clearcoat: 0.5 });
   [-0.34, -0.12, 0.1, 0.32].forEach((y, i) => { const s = new THREE.Mesh(new THREE.SphereGeometry(i === 0 ? 0.12 : 0.1, 24, 18), lm); s.position.y = y; chain.add(s); });
 
   const chel = new THREE.Group(); chel.position.set(0, 0.8, 0); root.add(chel);
   const link = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), lm); link.position.y = -0.24; chel.add(link);
   const cage = new THREE.Group(); chel.add(cage);
-  cage.add(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 16, 64), new THREE.MeshPhysicalMaterial({ color: 0x0c1719, roughness: 0.3, clearcoat: 0.6 })));
+  cage.add(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 16, 64), new THREE.MeshPhysicalMaterial({ color: 0x0f5c3b, roughness: 0.3, clearcoat: 0.6 })));
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2;
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0x2f6bff : 0x0c1719, roughness: 0.3, clearcoat: 0.6 }));
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0x4d6fd6 : 0x0b2531, roughness: 0.3, clearcoat: 0.6 }));
     s.position.set(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0); cage.add(s);
   }
   cage.rotation.x = 1.15;
 
   const iso = new THREE.Group(); root.add(iso);
-  iso.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), new THREE.MeshBasicMaterial({ color: 0x2f6bff })));
+  iso.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), new THREE.MeshBasicMaterial({ color: 0x4d6fd6 })));
   const isoGlow = sprite(1, 1); iso.add(isoGlow);
-  const healthy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 24), cellMat('#eceae5', '#9aa3a6', 0.08));
+  const healthy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 24), cellMat('#efece4', '#a39e92', 0.08));
   healthy.position.set(3.3, 0.5, -1.2); root.add(healthy);
 
   const K = 40, dirs = [], lens = [];
   for (let i = 0; i < K; i++) { dirs.push(new V(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize()); lens.push(0.55 + Math.random() * 0.45); }
   const tp = new Float32Array(K * 6), tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3));
-  const tracks = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.75 })); tracks.frustumCulled = false; root.add(tracks);
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.07, depthWrite: false })); root.add(shell);
+  const tracks = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0x4d6fd6, transparent: true, opacity: 0.75 })); tracks.frustumCulled = false; root.add(tracks);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ color: 0x4d6fd6, transparent: true, opacity: 0.08, depthWrite: false })); root.add(shell);
 
-  const GREY = new THREE.Color('#9aa3a6'), RED = new THREE.Color('#e5484d'), look = new V(), isoPos = new V(0, 0.8, 0);
+  const GREY = new THREE.Color('#a39e92'), RED = new THREE.Color('#a3333a'), look = new V(), isoPos = new V(0, 0.8, 0);
   let m = 0, W = 1, H = 1, visible = true;
   const lbls = [...el.querySelectorAll('.lbl')].map(e => ({ e, k: e.dataset.k }));
   const lpos = {

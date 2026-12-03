@@ -13,7 +13,7 @@ import { state, lerp, clamp } from './state.js';
 import { fbm } from './noise.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const BLUE = new THREE.Color('#2f6bff');
+const BLUE = new THREE.Color('#4d6fd6');
 
 function softDisc(inner, outer) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -26,7 +26,7 @@ function backdrop() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
   const g = c.getContext('2d');
   const gr = g.createRadialGradient(700, 240, 0, 640, 320, 720);
-  gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.42, '#eaeff1'); gr.addColorStop(1, '#d3dbdf');
+  gr.addColorStop(0, '#fffdf9'); gr.addColorStop(0.42, '#f0ebe1'); gr.addColorStop(1, '#ddd4c4');
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 640);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -71,14 +71,14 @@ export function initHero(el) {
   const cellG = new THREE.Group(); scene.add(cellG);
   const membrane = new THREE.Mesh(blob(R, small ? 40 : 72, 1), new THREE.MeshPhysicalMaterial({
     color: 0xffffff, transmission: 1, thickness: 1.3, roughness: 0.2, ior: 1.36,
-    attenuationColor: new THREE.Color('#c3d4ff'), attenuationDistance: 3.6,
+    attenuationColor: new THREE.Color('#cdd5ee'), attenuationDistance: 3.6,
     clearcoat: 0.8, clearcoatRoughness: 0.12, iridescence: 0.55, iridescenceIOR: 1.3,
     iridescenceThicknessRange: [120, 420], specularIntensity: 0.9, envMapIntensity: 1.15,
   }));
   cellG.add(membrane);
 
   const nucleus = new THREE.Mesh(blob(0.62, 24, 0.6, 7.3), new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#9fb3d4'), roughness: 0.42, sheen: 1, sheenColor: new THREE.Color('#e4ecff'), sheenRoughness: 0.4,
+    color: new THREE.Color('#8fa0c4'), roughness: 0.42, sheen: 1, sheenColor: new THREE.Color('#efe9ff'), sheenRoughness: 0.4,
     clearcoat: 0.3,
   }));
   nucleus.position.set(0.22, 0.08, 0.1); cellG.add(nucleus);
@@ -96,7 +96,7 @@ export function initHero(el) {
   const recs = new THREE.InstancedMesh(mergeGeometries([stalk, head]),
     new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.45, clearcoat: 0.4, envMapIntensity: 0.75 }), NR);
   const recN = [], recTip = [], recBase = [], heat = new Float32Array(NR), busy = new Uint8Array(NR);
-  const BASE = new THREE.Color('#dfe6ec'), INK = new THREE.Color('#5d6c78');
+  const BASE = new THREE.Color('#e6e2d8'), INK = new THREE.Color('#2c4553');
   {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     for (let i = 0; i < NR; i++) {
@@ -162,7 +162,7 @@ export function initHero(el) {
 
   /* ---- atmosphere: soft out-of-focus particles + fine dust ---- */
   const bokehTex = softDisc('rgba(255,255,255,0.9)', 'rgba(255,255,255,0)');
-  const bokehBlue = softDisc('rgba(140,170,255,0.3)', 'rgba(140,170,255,0)');
+  const bokehBlue = softDisc('rgba(120,145,220,0.28)', 'rgba(120,145,220,0)');
   const bokeh = [];
   for (let i = 0; i < 60; i++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: i % 7 ? bokehTex : bokehBlue, transparent: true, depthWrite: false, opacity: 0.25 + Math.random() * 0.45 }));
@@ -175,7 +175,7 @@ export function initHero(el) {
   const dg = new THREE.BufferGeometry(), dp = new Float32Array(900 * 3);
   for (let i = 0; i < dp.length; i += 3) { dp[i] = (Math.random() - 0.5) * 16; dp[i + 1] = (Math.random() - 0.5) * 9; dp[i + 2] = -6 + Math.random() * 8; }
   dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x3a4a52, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false }));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x0b2531, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false }));
   scene.add(dust);
 
   /* ---- post-processing ---- */

@@ -10,20 +10,31 @@ ys.innerHTML = Array.from({ length: 14 }, (_, i) => {
   return `<path d="M${x} ${y}L${x2} ${y2}M${x2} ${y2}l${c * 6 + px} ${s * 6 + py}M${x2} ${y2}l${c * 6 - px} ${s * 6 - py}"/>`;
 }).join('');
 
-const stages = [
-  ['Target discovery', 'Target biology and validation'],
-  ['Lead optimisation', 'Vector, chelator and construct design'],
-  ['IND-enabling', 'GLP toxicology, dosimetry, CMC'],
-  ['Phase 1', 'Safety and dose finding'],
-  ['Phase 2', 'Early efficacy signal'],
-  ['Partner & scale', 'License, manufacture, commercialise'],
+const tracksData = [
+  { cls: 'cg', title: 'Cell & gene therapy', sub: 'From NK-cell platform to commercial therapy', nodes: [
+    ['op', 'Discovery', 'NK-cell platform; CAR-NK and CAR-T constructs'],
+    ['op', 'Clinical', 'Trial site and hospital network at CIMS'],
+    ['ip', 'Manufacturing', 'Closed, automated cGMP cell-processing systems'],
+    ['rm', 'Commercial', 'Licensing to mid- and large-cap pharma'],
+  ] },
+  { cls: 'rp', title: 'Radiopharmaceuticals', sub: 'From validated target to radiolabelled candidate', nodes: [
+    ['ip', 'Ligand discovery', 'DNA-encoded library screening'],
+    ['ip', 'Radiolabelling', 'Diagnostics: F-18, Ga-68 · Therapeutics: Lu-177, Ac-225'],
+    ['rm', 'Preclinical', 'IND-enabling studies and biodistribution'],
+    ['rm', 'Clinical', 'First-in-human through the CIMS network'],
+  ] },
 ];
-const track = document.getElementById('track');
-track.insertAdjacentHTML('beforeend', stages.map((s, i) =>
-  `<div class="node${i === 5 ? ' last' : ''}" style="grid-column:${i + 1}"><span class="dot"></span><b>${s[0]}</b><small>${s[1]}</small></div>`).join(''));
-const nodes = [...track.querySelectorAll('.node')];
+const stLabel = { op: 'Operational', ip: 'In progress', rm: 'Roadmap' };
+const tracksEl = document.getElementById('tracks');
+tracksEl.innerHTML = tracksData.map(t => {
+  const reached = t.nodes.reduce((n, x, i) => x[0] !== 'rm' ? i : n, 0);
+  const w = `calc(${reached / t.nodes.length * 100}% + ${reached * 3}px)`;
+  return `<article class="track ${t.cls} rv"><header><h3>${t.title}</h3><span>${t.sub}</span></header>
+    <div class="nodes" style="--w:${w}"><span class="fill"></span>${t.nodes.map((n, i) =>
+      `<div class="node ${n[0]}"><span class="dot"></span><i>0${i + 1}</i><b>${n[1]}</b><small>${n[2]}</small><em class="st ${n[0]}">${stLabel[n[0]]}</em></div>`).join('')}</div></article>`;
+}).join('');
 
-const mqRun = ['Target', 'Vector', 'Chelator', 'Isotope', 'Dosimetry', 'Toxicology', 'CAR-T', 'CAR-NK', 'Phase 2']
+const mqRun = ['NK cells', 'CAR-NK', 'CAR-T', 'Theranostics', 'Lu-177', 'Ac-225', 'Ga-68', 'cGMP', 'Affordable access']
   .map(w => `<span>${w}</span><em>·</em>`).join('');
 document.getElementById('mq').innerHTML = mqRun + mqRun;
 
@@ -58,10 +69,6 @@ function onScroll() {
   const n = Math.round(clamp((vh * 0.85 - sr.top) / (sr.height + vh * 0.3), 0, 1) * words.length);
   words.forEach((w, i) => w.classList.toggle('lit', reduce || i < n));
   state.heroP = clamp(scrollY / vh, 0, 1);
-  const pr = track.getBoundingClientRect();
-  const pp = reduce ? 1 : clamp((vh * 0.85 - pr.top) / (vh * 0.55), 0, 1);
-  track.style.setProperty('--pp', pp);
-  nodes.forEach((nd, i) => nd.classList.toggle('on', pp >= i / 5.4));
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
