@@ -99,7 +99,8 @@ const load = async (path, fn, id) => {
   try { const m = await import(path); ticks.push(m[fn](document.getElementById(id))); }
   catch (err) { console.error(`[gcci] ${fn} failed`, err); }
 };
-await Promise.all([load('./hero.js', 'initHero', 'heroFig'), load('./story.js', 'initStory', 'storyFig')]);
+const ver = new URL(import.meta.url).search; // cache-busting tag from index.html
+await Promise.all([load(`./hero.js${ver}`, 'initHero', 'heroFig'), load(`./story.js${ver}`, 'initStory', 'storyFig')]);
 let last = performance.now();
 const loop = now => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;

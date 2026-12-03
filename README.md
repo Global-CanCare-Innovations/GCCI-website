@@ -31,3 +31,7 @@ Serve the folder over HTTP (ES modules do not load from `file://`):
 ```
 python3 -m http.server 8000
 ```
+
+## Releasing changes
+
+GitHub Pages caches files for about 10 minutes. After changing CSS or JS, bump the `?v=` number on `site.css` and `main.js` in `index.html` (main.js passes it on to the 3D scenes) so visitors get the new files straight away.
