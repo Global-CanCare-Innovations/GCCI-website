@@ -46,18 +46,18 @@ export function initField(el) {
   const rim = new THREE.DirectionalLight(0x9fe6da, 1.8); rim.position.set(-6, 2, -5); scene.add(rim);
 
   /* ---- the field: many pale cells at different depths ---- */
-  const N = small ? 22 : 40;
+  const N = small ? 20 : 34;
   const cellMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#eef7f5'), roughness: 0.3, sheen: 1, sheenColor: new THREE.Color('#c6f1e9'), sheenRoughness: 0.5,
-    clearcoat: 0.6, clearcoatRoughness: 0.2, transparent: true, opacity: 0.92, envMapIntensity: 0.9,
+    clearcoat: 0.9, clearcoatRoughness: 0.12, transparent: true, opacity: 0.78, envMapIntensity: 1.0, depthWrite: false,
   });
-  const cells = new THREE.InstancedMesh(blob(1, small ? 14 : 22, 1, 2.2), cellMat, N);
+  const cells = new THREE.InstancedMesh(blob(1, small ? 16 : 24, 0.4, 2.2), cellMat, N);
   const items = [];
   for (let i = 0; i < N; i++) {
     let p;
     do { p = new THREE.Vector3((Math.random() - 0.5) * 22, (Math.random() - 0.5) * 12, -14 + Math.random() * 14); }
     while (p.length() < 3.4 || (Math.abs(p.x) < 3 && Math.abs(p.y) < 2.6 && p.z > -4));
-    items.push({ p, s: 0.35 + Math.random() * 0.85, ph: Math.random() * 6.28, rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, 0) });
+    items.push({ p, s: 0.25 + Math.random() * 0.6, ph: Math.random() * 6.28, rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, 0) });
   }
   scene.add(cells);
 
@@ -117,7 +117,7 @@ export function initField(el) {
     const find = ss(0.04, 0.3, p), engage = ss(0.33, 0.62, p), act = ss(0.66, 0.85, p);
 
     // the field drifts, then falls away as focus narrows
-    cellMat.opacity = lerp(0.92, 0.28, act);
+    cellMat.opacity = lerp(0.78, 0.22, act);
     for (let i = 0; i < N; i++) {
       const it = items[i];
       pos.copy(it.p); pos.y += Math.sin(time * 0.25 * sp + it.ph) * 0.35; pos.x += Math.cos(time * 0.18 * sp + it.ph) * 0.25;
