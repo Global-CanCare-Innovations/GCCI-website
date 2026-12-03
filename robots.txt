@@ -1,0 +1,18 @@
+# Global CanCare Innovations
+# Search engines and AI answer engines are welcome.
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://cancareinnovations.com/sitemap.xml
