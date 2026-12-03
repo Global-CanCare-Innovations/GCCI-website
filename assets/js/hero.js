@@ -13,7 +13,7 @@ import { state, lerp, clamp } from './state.js';
 import { fbm } from './noise.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const BLUE = new THREE.Color('#4d6fd6');
+const BLUE = new THREE.Color('#16b3a0'); // teal glow for the radioactive payload
 
 function softDisc(inner, outer) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -25,9 +25,13 @@ function softDisc(inner, outer) {
 function backdrop() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
   const g = c.getContext('2d');
-  const gr = g.createRadialGradient(700, 240, 0, 640, 320, 720);
-  gr.addColorStop(0, '#fffdf9'); gr.addColorStop(0.42, '#f0ebe1'); gr.addColorStop(1, '#ddd4c4');
-  g.fillStyle = gr; g.fillRect(0, 0, 1024, 640);
+  const lin = g.createLinearGradient(0, 0, 0, 640);
+  lin.addColorStop(0, '#f8fcfb'); lin.addColorStop(1, '#e3eeec');
+  g.fillStyle = lin; g.fillRect(0, 0, 1024, 640);
+  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, 0, 1024, 640); };
+  glow(170, 110, 520, 'rgba(196,240,231,0.95)');
+  glow(512, 330, 300, 'rgba(255,255,255,0.9)');
+  glow(940, 640, 520, 'rgba(126,196,186,0.45)');
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -71,18 +75,18 @@ export function initHero(el) {
   const cellG = new THREE.Group(); scene.add(cellG);
   const membrane = new THREE.Mesh(blob(R, small ? 40 : 72, 1), new THREE.MeshPhysicalMaterial({
     color: 0xffffff, transmission: 1, thickness: 1.3, roughness: 0.2, ior: 1.36,
-    attenuationColor: new THREE.Color('#cdd5ee'), attenuationDistance: 3.6,
+    attenuationColor: new THREE.Color('#8fdccf'), attenuationDistance: 2.6,
     clearcoat: 0.8, clearcoatRoughness: 0.12, iridescence: 0.55, iridescenceIOR: 1.3,
     iridescenceThicknessRange: [120, 420], specularIntensity: 0.9, envMapIntensity: 1.15,
   }));
   cellG.add(membrane);
 
   const nucleus = new THREE.Mesh(blob(0.62, 24, 0.6, 7.3), new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#8fa0c4'), roughness: 0.42, sheen: 1, sheenColor: new THREE.Color('#efe9ff'), sheenRoughness: 0.4,
+    color: new THREE.Color('#3f9e93'), roughness: 0.42, sheen: 1, sheenColor: new THREE.Color('#d8fff7'), sheenRoughness: 0.4,
     clearcoat: 0.3,
   }));
   nucleus.position.set(0.22, 0.08, 0.1); cellG.add(nucleus);
-  const orgMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#dde5ef'), roughness: 0.25, clearcoat: 0.5 });
+  const orgMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#e6f6f3'), roughness: 0.25, clearcoat: 0.5 });
   for (let i = 0; i < 8; i++) {
     const o = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.07, 16, 12), orgMat);
     const d = new THREE.Vector3().randomDirection().multiplyScalar(0.75 + Math.random() * 0.4);
@@ -96,7 +100,7 @@ export function initHero(el) {
   const recs = new THREE.InstancedMesh(mergeGeometries([stalk, head]),
     new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.45, clearcoat: 0.4, envMapIntensity: 0.75 }), NR);
   const recN = [], recTip = [], recBase = [], heat = new Float32Array(NR), busy = new Uint8Array(NR);
-  const BASE = new THREE.Color('#e6e2d8'), INK = new THREE.Color('#2c4553');
+  const BASE = new THREE.Color('#e4f1ee'), INK = new THREE.Color('#245b56');
   {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     for (let i = 0; i < NR; i++) {
@@ -162,7 +166,7 @@ export function initHero(el) {
 
   /* ---- atmosphere: soft out-of-focus particles + fine dust ---- */
   const bokehTex = softDisc('rgba(255,255,255,0.9)', 'rgba(255,255,255,0)');
-  const bokehBlue = softDisc('rgba(120,145,220,0.28)', 'rgba(120,145,220,0)');
+  const bokehBlue = softDisc('rgba(110,210,195,0.32)', 'rgba(110,210,195,0)');
   const bokeh = [];
   for (let i = 0; i < 60; i++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: i % 7 ? bokehTex : bokehBlue, transparent: true, depthWrite: false, opacity: 0.25 + Math.random() * 0.45 }));
@@ -175,7 +179,7 @@ export function initHero(el) {
   const dg = new THREE.BufferGeometry(), dp = new Float32Array(900 * 3);
   for (let i = 0; i < dp.length; i += 3) { dp[i] = (Math.random() - 0.5) * 16; dp[i + 1] = (Math.random() - 0.5) * 9; dp[i + 2] = -6 + Math.random() * 8; }
   dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x0b2531, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false }));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x0d2b2a, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.28, depthWrite: false }));
   scene.add(dust);
 
   /* ---- post-processing ---- */
@@ -197,6 +201,7 @@ export function initHero(el) {
   composer.addPass(grain);
 
   let W = 1, H = 1, visible = true, first = true;
+  const host = el.closest('.hero') || el;
   const fit = () => {
     W = el.clientWidth; H = el.clientHeight; if (!W || !H) return;
     renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
@@ -219,9 +224,10 @@ export function initHero(el) {
     // fit the cell to whatever width the hero has: right of centre, never cropped
     const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z, halfW = halfH * cam.aspect;
     // portrait screens: smaller cell in the top third, clear of the nav and the headline
-    const fitS = wide ? clamp(0.6 + (cam.aspect - 1) * 0.42, 0.62, 0.86) : clamp(halfW * 0.68 / R, 0.4, 0.66);
-    const tx = wide ? Math.min(halfW * 0.5, halfW - R * fitS - 0.35) : 0;
-    const ty = (wide ? lerp(0.62, 0.38, clamp((cam.aspect - 1.2) / 0.5, 0, 1)) : halfH - R * fitS - 0.55) + state.heroP * 1.8;
+    // wide screens: centred between the two halves of the headline
+    const fitS = wide ? clamp(0.56 + (cam.aspect - 1) * 0.3, 0.6, 0.8) : clamp(halfW * 0.68 / R, 0.4, 0.66);
+    const tx = 0;
+    const ty = (wide ? 0.08 : halfH - R * fitS - 0.55) + state.heroP * 1.8;
     cellG.position.x = lerp(cellG.position.x, tx, 0.06);
     cellG.position.y = lerp(cellG.position.y, ty, 0.08);
     cellG.scale.setScalar(fitS * (1 + Math.sin(time * 0.7) * 0.008 * sp));
@@ -232,6 +238,14 @@ export function initHero(el) {
     cam.position.y = lerp(cam.position.y, -state.ptr.y * 0.22, 0.04);
     cam.lookAt(0, 0, 0);
     cellG.updateMatrixWorld();
+
+    // keep the 2D precision rings and tag locked onto the cell
+    a.copy(cellG.position).project(cam);
+    b.set(cellG.position.x + R * fitS, cellG.position.y, cellG.position.z).project(cam);
+    const cx = (a.x * 0.5 + 0.5) * W, cy = (-a.y * 0.5 + 0.5) * H, rad = Math.abs(b.x - a.x) * 0.5 * W;
+    host.style.setProperty('--cx', cx.toFixed(1) + 'px');
+    host.style.setProperty('--cy', cy.toFixed(1) + 'px');
+    host.style.setProperty('--cd', (rad * 2.9).toFixed(1) + 'px');
 
     // ligands
     for (const l of ligands) {
@@ -274,6 +288,6 @@ export function initHero(el) {
 
     grain.uniforms.uT.value = time;
     composer.render();
-    if (first) { first = false; el.classList.add('ready'); }
+    if (first) { first = false; el.classList.add('ready'); host.classList.add('live'); }
   };
 }

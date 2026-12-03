@@ -12,7 +12,7 @@ assets/css/site.css   all styles
 assets/js/main.js     UI: scroll progress, reveals, pipeline, alpha/beta toggle; loads the 3D scenes
 assets/js/state.js    shared state (scroll progress, pointer, mode) + easing helpers
 assets/js/hero.js     hero scene: glass tumour cell, receptors, radioligands, bloom + grain
-assets/js/story.js    pinned radiopharma story: target → vector → chelator → isotope → range
+assets/js/field.js    "research in motion": field of cells, one found, engaged, acted on
 assets/js/noise.js    Perlin noise for organic surfaces
 ```
 
