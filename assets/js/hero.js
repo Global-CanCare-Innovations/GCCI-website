@@ -114,7 +114,7 @@ export function initHero(el) {
   cellG.add(recs);
 
   /* ---- radioligands with trails ---- */
-  const NL = small ? 8 : 14, TL = 26;
+  const NL = small ? 7 : 11, TL = 26;
   const coreMat = new THREE.MeshBasicMaterial({ color: BLUE.clone().multiplyScalar(16) });
   const coreGeo = new THREE.SphereGeometry(0.036, 16, 12);
   const trailMat = new THREE.ShaderMaterial({
@@ -216,10 +216,14 @@ export function initHero(el) {
     const sp = reduce ? 0 : 1;
 
     // composition + interaction
-    const tx = wide ? 1.95 : 0, ty = (wide ? 0.38 : 1.2) + state.heroP * 1.8;
+    // fit the cell to whatever width the hero has: right of centre, never cropped
+    const halfW = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z * cam.aspect;
+    const fitS = wide ? clamp(0.6 + (cam.aspect - 1) * 0.42, 0.62, 0.86) : 0.66;
+    const tx = wide ? Math.min(halfW * 0.5, halfW - R * fitS - 0.35) : 0;
+    const ty = (wide ? lerp(0.62, 0.38, clamp((cam.aspect - 1.2) / 0.5, 0, 1)) : 1.2) + state.heroP * 1.8;
     cellG.position.x = lerp(cellG.position.x, tx, 0.06);
     cellG.position.y = lerp(cellG.position.y, ty, 0.08);
-    cellG.scale.setScalar((wide ? 0.86 : 0.66) * (1 + Math.sin(time * 0.7) * 0.008 * sp));
+    cellG.scale.setScalar(fitS * (1 + Math.sin(time * 0.7) * 0.008 * sp));
     cellG.rotation.y += dt * 0.07 * sp;
     cellG.rotation.x = lerp(cellG.rotation.x, 0.2 + state.ptr.y * 0.18 + state.heroP * 0.5, 0.04);
     nucleus.rotation.y -= dt * 0.05 * sp;
@@ -257,7 +261,7 @@ export function initHero(el) {
     }
 
     // receptor glow decays slowly
-    for (let i = 0; i < NR; i++) if (heat[i] > 0 && !busy[i]) { heat[i] = Math.max(0, heat[i] - dt * 0.18); colorsDirty = true; }
+    for (let i = 0; i < NR; i++) if (heat[i] > 0 && !busy[i]) { heat[i] = Math.max(0, heat[i] - dt * 0.3); colorsDirty = true; }
     if (colorsDirty) {
       for (let i = 0; i < NR; i++) recs.setColorAt(i, colTmp.copy(recBase[i]).lerp(BLUE, heat[i]));
       recs.instanceColor.needsUpdate = true; colorsDirty = false;
