@@ -13,83 +13,50 @@ OUT = '/home/claude/logo2/final'
 os.makedirs(OUT, exist_ok=True)
 K = 8  # trace at 8x
 
-im = cv2.imread(SRC)[:, :, ::-1].astype(np.float32)
-H, W = im.shape[:2]
-alpha = np.clip((255 - im[..., 1]) / 255, 0, 1)
-rch = im[..., 0]
-# isolate the ribbon component only (letters are set as real type)
-red = ((im[..., 0] - im[..., 1]) > 60).astype(np.uint8)
-n, lab, st, _ = cv2.connectedComponentsWithStats(red, 8)
-rib_id = int(np.argmax(st[1:, 4])) + 1
-rib_box = cv2.dilate((lab == rib_id).astype(np.uint8), np.ones((5, 5), np.uint8))
-alpha_r = alpha * rib_box
+# ---- ribbon: traced from the clean 4500px master (three flat reds) ----
+HI = '/mnt/user-data/uploads/9e01d582-image.png'
+hi = cv2.imread(HI, cv2.IMREAD_UNCHANGED)[:, :, :3][:, :, ::-1].astype(np.int32)
+PAL = np.array([[255, 255, 255], [205, 32, 39], [174, 30, 35], [155, 27, 30]])
+d = ((hi[:, :, None, :] - PAL[None, None, :, :]) ** 2).sum(-1)
+cls = d.argmin(-1).astype(np.uint8)          # 0 white, 1 bright, 2 mid, 3 deep
+sil = (cls > 0).astype(np.uint8)
+# drop specks (the master has a stray dot)
+n, lab, st, _ = cv2.connectedComponentsWithStats(sil, 8)
+keep = np.zeros(n, bool); keep[1:] = st[1:, 4] > 5000
+sil = keep[lab].astype(np.uint8)
+mid = ((cls >= 2) & (sil > 0)).astype(np.uint8)   # mid also covers deep: no hairline gaps
+deep = ((cls == 3) & (sil > 0)).astype(np.uint8)
+ys, xs = np.nonzero(sil)
+bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+# place it exactly where the ribbon sits in the Global CanCare lockup
+SCALE = 184.5 / (bx1 - bx0)
+OX, OY = 11.0 - bx0 * SCALE, 16.0 - by0 * SCALE
 
-A = cv2.resize(alpha_r, (W * K, H * K), interpolation=cv2.INTER_CUBIC)
-R = cv2.resize(rch, (W * K, H * K), interpolation=cv2.INTER_CUBIC)
-A = cv2.GaussianBlur(A, (0, 0), K * 0.6)
-sil = (A > 0.5).astype(np.uint8)
-solid = A > 0.8
-# tone of each solid pixel: un-mix from white using alpha
-r_pure = np.where(solid, 255 - (255 - R) / np.maximum(A, 1e-3), 255)
-mid = (solid & (r_pure < 189) & (r_pure >= 164)).astype(np.uint8)
-deep = (solid & (r_pure < 164)).astype(np.uint8)
-ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (K * 6 + 1, K * 6 + 1))
-def clean(m):
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, ker)
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, ker)
-    m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), K * 0.5) > 0.5
-    return m.astype(np.uint8)
-# extend each tone from the solid interior out to (and past) the ribbon edge, so the
-# facets meet the silhouette with no fringe; the silhouette clip trims them
-label = np.zeros(sil.shape, np.uint8); label[mid > 0] = 1; label[deep > 0] = 2
-seed = (solid & (sil > 0)).astype(np.uint8)
-_, lab_idx = cv2.distanceTransformWithLabels(1 - seed, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-ys, xs = np.nonzero(seed)
-lut = np.zeros(lab_idx.max() + 1, np.uint8)
-order = cv2.distanceTransformWithLabels(1 - seed, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1][ys, xs]
-lut[order] = label[ys, xs]
-full = lut[lab_idx]
-near = cv2.dilate(sil, np.ones((K * 3, K * 3), np.uint8)) > 0
-mid = ((full == 1) & near).astype(np.uint8)
-deep = ((full == 2) & near).astype(np.uint8)
-mid = mid | deep  # mid sits under deep, so the two never leave a hairline gap
-mid, deep = clean(mid), clean(deep)
-
-def smooth_path(cnt, eps=K * 0.38, corner_deg=50):
-    p = cv2.approxPolyDP(cnt, eps, True)[:, 0, :].astype(float) / K
+def smooth_path(cnt, eps=1.6, corner_deg=38):
+    p = cv2.approxPolyDP(cnt, eps, True)[:, 0, :].astype(float)
     n = len(p)
     if n < 3: return ''
-    # corners keep sharp tangents; elsewhere Catmull-Rom -> cubic Bezier
     def ang(i):
         a, b, c = p[i - 1], p[i], p[(i + 1) % n]
         v1, v2 = b - a, c - b
-        d = math.degrees(math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1 @ v2))
-        return abs(d)
+        return abs(math.degrees(math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1 @ v2)))
     corner = [ang(i) > corner_deg for i in range(n)]
-    d = f"M{p[0][0]:.2f} {p[0][1]:.2f}"
+    q = p * SCALE + [OX, OY]
+    dd = f"M{q[0][0]:.2f} {q[0][1]:.2f}"
     for i in range(n):
-        p0, p1, p2, p3 = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
+        p0, p1, p2, p3 = q[i - 1], q[i], q[(i + 1) % n], q[(i + 2) % n]
+        # straight runs stay straight: no tangent where the polyline is nearly collinear over long spans
         t1 = np.zeros(2) if corner[i] else (p2 - p0) / 6
         t2 = np.zeros(2) if corner[(i + 1) % n] else (p3 - p1) / 6
         c1, c2 = p1 + t1, p2 - t2
-        d += f"C{c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]:.2f} {p2[1]:.2f}"
-    return d + "Z"
+        dd += f"C{c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]:.2f} {p2[1]:.2f}"
+    return dd + "Z"
 
 def trace(mask):
     cnts, _ = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-    return " ".join(smooth_path(c) for c in cnts if cv2.contourArea(c) > (K * K * 2))
+    return " ".join(smooth_path(c) for c in cnts if cv2.contourArea(c) > 400)
 
-def facets(mask, eps=K * 1.3):
-    # shading regions are flat facets with straight edges: trace as clean polygons
-    cnts, _ = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-    out = []
-    for c in cnts:
-        if cv2.contourArea(c) < K * K * 40: continue
-        p = cv2.approxPolyDP(c, eps, True)[:, 0, :] / K
-        out.append("M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in p) + "Z")
-    return " ".join(out)
-
-rib_all, rib_mid, rib_deep = trace(sil), facets(mid), facets(deep)
+rib_all, rib_mid, rib_deep = trace(sil), trace(mid), trace(deep)
 
 # ---------- type ----------
 def glyphs(weight):
