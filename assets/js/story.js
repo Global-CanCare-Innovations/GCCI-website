@@ -79,7 +79,7 @@ export function initStory(el) {
   iso.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), new THREE.MeshBasicMaterial({ color: 0x4d6fd6 })));
   const isoGlow = sprite(1, 1); iso.add(isoGlow);
   const healthy = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 24), cellMat('#efece4', '#a39e92', 0.08));
-  healthy.position.set(2.75, 0.6, -0.6); root.add(healthy);
+  healthy.position.set(2.3, 1.0, -0.4); root.add(healthy);
 
   const K = 40, dirs = [], lens = [];
   for (let i = 0; i < K; i++) { dirs.push(new V(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize()); lens.push(0.55 + Math.random() * 0.45); }
@@ -93,7 +93,7 @@ export function initStory(el) {
   const lpos = {
     tumour: () => new V(-2.4, -2.05, 1.2), receptor: () => new V(0.17, -0.62, 0),
     vector: () => new V(-0.12, chain.position.y, 0), chelator: () => new V(0.4, 0.8, 0),
-    isotope: () => new V(-0.16, iso.position.y, 0), healthy: () => new V(2.75, 1.55, -0.6),
+    isotope: () => new V(-0.16, iso.position.y, 0), healthy: () => new V(2.3, 1.95, -0.4),
   };
   const lshow = (k, p) => ({ tumour: true, receptor: p > 0.02, vector: p > 0.3, chelator: p > 0.5, isotope: p > 0.7, healthy: p > 0.8 })[k];
 

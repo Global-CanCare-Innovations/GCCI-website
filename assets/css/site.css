@@ -49,7 +49,7 @@ h3{letter-spacing:-.01em}
 .hero{padding:12px}
 .panel{position:relative;border-radius:var(--r);overflow:hidden;height:max(620px,min(94svh,920px));background:radial-gradient(110% 90% at 72% 38%,#fffdf9 0%,#f0ebe1 42%,#e0d8c9 100%)}
 .fig{position:absolute;inset:0}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
 .fig.ready canvas{opacity:1}
 .figcap{position:absolute;top:92px;left:clamp(20px,3.5vw,48px);font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
 .figcap i{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:blink 2s infinite}

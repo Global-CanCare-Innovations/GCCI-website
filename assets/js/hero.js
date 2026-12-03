@@ -217,10 +217,11 @@ export function initHero(el) {
 
     // composition + interaction
     // fit the cell to whatever width the hero has: right of centre, never cropped
-    const halfW = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z * cam.aspect;
-    const fitS = wide ? clamp(0.6 + (cam.aspect - 1) * 0.42, 0.62, 0.86) : 0.66;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z, halfW = halfH * cam.aspect;
+    // portrait screens: smaller cell in the top third, clear of the nav and the headline
+    const fitS = wide ? clamp(0.6 + (cam.aspect - 1) * 0.42, 0.62, 0.86) : clamp(halfW * 0.68 / R, 0.4, 0.66);
     const tx = wide ? Math.min(halfW * 0.5, halfW - R * fitS - 0.35) : 0;
-    const ty = (wide ? lerp(0.62, 0.38, clamp((cam.aspect - 1.2) / 0.5, 0, 1)) : 1.2) + state.heroP * 1.8;
+    const ty = (wide ? lerp(0.62, 0.38, clamp((cam.aspect - 1.2) / 0.5, 0, 1)) : halfH - R * fitS - 0.55) + state.heroP * 1.8;
     cellG.position.x = lerp(cellG.position.x, tx, 0.06);
     cellG.position.y = lerp(cellG.position.y, ty, 0.08);
     cellG.scale.setScalar(fitS * (1 + Math.sin(time * 0.7) * 0.008 * sp));
