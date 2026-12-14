@@ -146,8 +146,8 @@ if (root.classList.contains('intro')) {
 
 /* ---------- 3D (loaded separately so the page works even if WebGL fails) ---------- */
 const ticks = [];
-const fieldFig = $('#fieldFig');
-if (heroFig || fieldFig) {
+const fieldFig = $('#fieldFig'), platFig = $('#platFig');
+if (heroFig || fieldFig || platFig) {
   const hasGL = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
   if (!hasGL) { root.classList.add('no3d'); markReady(); }
   const ver = new URL(import.meta.url).search;
@@ -156,7 +156,8 @@ if (heroFig || fieldFig) {
     try { const m = await import(path + ver); ticks.push(m[fn](el)); }
     catch (err) { root.classList.add('no3d'); markReady(); console.warn(`[gcci] ${fn} unavailable, using fallback`, err); }
   };
-  if (hasGL) await Promise.all([load('./hero.js', 'initHero', heroFig), load('./field.js', 'initField', fieldFig)]);
+  if (hasGL) await Promise.all([load('./hero.js', 'initHero', heroFig), load('./field.js', 'initField', fieldFig),
+    platFig && (async () => { try { const mm = await import('./platform3d.js' + ver); ticks.push(mm.initPlatform(platFig, platFig.dataset.kind)); } catch (err) { root.classList.add('no3d'); console.warn('[gcci] platform 3D unavailable', err); } })()]);
 
   /* pause control for the looping 3D (WCAG 2.2.2) */
   let paused = false;

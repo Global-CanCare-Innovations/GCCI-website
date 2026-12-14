@@ -450,8 +450,48 @@ html.play .veil .lt{animation:lt .5s cubic-bezier(.2,.7,.2,1) forwards}
 @media(prefers-reduced-motion:reduce){html.intro .veil{display:none}html.intro .brand img{opacity:1}.v-cgt .lit,.v-float,.v-orbit,.v-comet circle,.v-node,.nrow .dot,.hero .fig::before{animation:none}}
 
 @media(min-width:801px){.two.c37{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}.two.c64{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)}.two.c46{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
-@media(max-width:700px){.mods b{font-size:clamp(20px,6vw,28px);overflow-wrap:anywhere}}
+@media(max-width:700px){.mods b{font-size:clamp(17px,5vw,28px);overflow-wrap:normal;hyphens:none;letter-spacing:-.03em}}
 @media(max-width:520px){.viewer .lab{display:none}.viewer .ov{font-size:10px}}
 .arow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
 @media(max-width:600px){.arow{grid-template-columns:1fr;gap:6px}}
 @media(max-width:400px){.phase b{font-size:clamp(30px,10.5vw,46px)}.pill{white-space:normal;padding-top:8px;padding-bottom:8px;line-height:1.3}}
+
+/* ---------- v2.1: rendered 3D, live platform scenes, icons, footer name, ribbon ---------- */
+.shot{border-radius:12px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(180deg,#f7fbfa,#e3eeec)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){a.card:hover .shot img{transform:scale(1.04)}}
+.wide .wv.shot{width:min(46%,420px);aspect-ratio:auto;align-self:stretch;min-height:240px}
+@media(max-width:700px){.wide .wv.shot{width:auto;height:auto;aspect-ratio:3/2;min-height:0}}
+/* platform hero: the live scene fills the panel; the object sits over .vbox */
+.phero .fig canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}
+.phero .fig.ready canvas{opacity:1}
+.phero .vbox{position:relative;width:min(100%,540px);aspect-ratio:1}
+.phero .vbox::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#cdeee7 55%,rgba(31,174,156,.2));animation:skel 2.4s ease-in-out infinite;transition:opacity .8s}
+.phero:has(.fig.ready) .vbox::before{opacity:0;animation:none}
+.phero .vbox .fb{display:none}
+.no3d .phero .vbox::before{display:none}
+.no3d .phero .vbox .fb{display:block;position:absolute;inset:8% 0;width:100%;height:84%;object-fit:cover;border-radius:16px}
+@media(max-width:900px){.phero .vbox{width:min(86vw,400px)}}
+/* button icons */
+.pill i{display:grid;place-items:center;width:28px;height:28px}
+.pill i svg{width:14px;height:14px}
+.pill.dark i{background:rgba(127,214,200,.14);color:var(--mint);box-shadow:inset 0 0 0 1px rgba(127,214,200,.3)}
+.pill.glass i{background:var(--ink);color:#fff}
+.pill.sm i{width:24px;height:24px}.pill.sm i svg{width:12px;height:12px}
+@media(hover:hover){.pill.dark:hover i{background:var(--mint);color:var(--ink)}}
+.pill i{transition:background .25s,color .25s}
+/* footer: full name in two lines */
+.giant{max-width:1360px;margin:0 auto -6px;padding:0 max(2.5vw,12px);font-size:0;line-height:0;background:none;color:inherit;-webkit-text-fill-color:initial}
+.giant svg{display:block;width:100%;height:auto;font-family:var(--sans);overflow:visible}
+@media(min-width:1800px){.giant{max-width:1680px}}
+.fine{justify-content:flex-start}
+/* contact: the ribbon replaces the arc */
+.contact{min-height:520px;display:flex;flex-direction:column}
+.contact .eclipse{display:none}
+.contact .rglow{position:absolute;right:-12%;bottom:-40%;width:min(70%,820px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(31,174,156,.26) 0%,rgba(127,214,200,.12) 40%,rgba(127,214,200,0) 68%);pointer-events:none}
+.contact .rib3d{position:absolute;right:clamp(-40px,2vw,40px);bottom:-9%;width:min(40%,430px);height:auto;pointer-events:none;transform:rotate(-6deg);filter:drop-shadow(0 34px 44px rgba(13,43,42,.16))}
+.contact .cwrap{position:relative;z-index:1;max-width:560px;margin-top:auto;padding-top:56px}
+.contact .cwrap h2{margin-bottom:20px}
+.contact .cbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.contact .mail{display:block;font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:760px){.contact .rib3d{width:150px;right:-20px;bottom:auto;top:44px;opacity:.9}.contact .rglow{right:-40%;bottom:auto;top:-10%;width:90%}.contact .cwrap{padding-top:150px}}

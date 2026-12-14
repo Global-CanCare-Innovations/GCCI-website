@@ -11,13 +11,21 @@ from site_parts import CO, ADDRESS, VISION, RD, OF, UD, P, ORDER, MOTIF, svg, vi
 
 LAUNCH = False          # remove noindex everywhere
 LEGAL_REVIEWED = False  # hide the "draft for legal review" banners
-V = '20'                # cache-busting tag for css/js
+V = '21'                # cache-busting tag for css/js
 SITE = 'https://cancareinnovations.com/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'prod'
 OUT = ROOT if MODE == 'prod' else '/home/claude/preview'
 
 CUR = ''  # site path of the page being built, e.g. 'about/'
+
+IC = {
+  'phone': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.6l2.6-.4 1.6 4.1-2 1.5a12.5 12.5 0 0 0 6.4 6.4l1.5-2 4.1 1.6-.4 2.6c-.2 1.1-1.2 1.9-2.3 1.8C10.9 18.8 5.2 13.1 4.8 5.9c-.1-1.1.7-2.1 1.8-2.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  'mail': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  'arrow': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'down': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+}
+def ic(k): return f'<i>{IC[k]}</i>'
 
 def u(target):
     """Link from the current page to a site path ('' = home, 'about/', 'assets/x.css', 'about/#contact')."""
@@ -113,23 +121,25 @@ def nav(active=''):
     <img class="rib" src="{u('favicon.svg')}" alt="Global CanCare Innovations" width="30" height="30">
   </a>
   <div class="links">{links}</div>
-  <a class="pill dark navcta" href="#contact"><i></i><span class="lg">Contact us</span><span class="sm">Contact</span></a>
+  <a class="pill dark navcta" href="#contact">{ic("phone")}<span class="lg">Contact us</span><span class="sm">Contact</span></a>
   <button class="menubtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
 </div></nav>
-<div class="msheet" id="mnav" hidden>{links}<a class="pill dark" href="#contact"><i></i>Contact us</a></div>
+<div class="msheet" id="mnav" hidden>{links}<a class="pill dark" href="#contact">{ic("phone")}Contact us</a></div>
 """
 
 def footer():
     plat = ''.join(f'<a href="{u(P[k]["slug"])}">{P[k]["short"]}</a><br>' for k in ORDER)
     return f"""<footer>
-  <div class="giant" aria-hidden="true">CanCare</div>
+  <div class="giant" aria-hidden="true"><svg viewBox="0 0 1000 250"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#127a6e"/><stop offset=".62" stop-color="#7fd6c8"/><stop offset="1" stop-color="#7fd6c8" stop-opacity=".25"/></linearGradient></defs>
+    <text x="500" y="150" text-anchor="middle" textLength="984" lengthAdjust="spacingAndGlyphs" font-size="150" font-weight="300" letter-spacing="-7" fill="url(#gg)">Global CanCare</text>
+    <text x="500" y="226" text-anchor="middle" textLength="976" lengthAdjust="spacing" font-size="42" font-weight="400" fill="#3fae9f">INNOVATIONS</text></svg></div>
   <div class="flegal">
-    <div><b>{CO['short']}</b>CIN {CO['cin']}<br>{ADDRESS}<br><a href="mailto:{CO['email']}">{CO['email']}</a> · <a href="tel:{CO['tel']}">{CO['tel_txt']}</a></div>
+    <div><b>{CO['name']}</b><a href="mailto:{CO['email']}">{CO['email']}</a><br><a href="tel:{CO['tel']}">{CO['tel_txt']}</a><br><a href="{u('about/#contact')}">Company information</a></div>
     <div><b>Platforms</b>{plat}</div>
     <div><b>Company</b><a href="{u('about/')}">About us</a><br><a href="{u('projects/')}">Projects</a><br><a href="#contact">Contact</a></div>
     <div><b>Legal</b><a href="{u('privacy/')}">Privacy notice</a><br><a href="{u('terms/')}">Terms of use</a><br><a href="{u('medical-disclaimer/')}">Medical disclaimer</a><br><a href="{u('accessibility/')}">Accessibility</a></div>
   </div>
-  <div class="fine"><span>© <span id="yr">2026</span> {CO['short']}</span><span>Nothing on this site is medical advice.</span></div>
+  <div class="fine"><span>© <span id="yr">2026</span> {CO['short']}</span></div>
 </footer>
 <script type="module" src="{u('assets/js/main.js')}?v={V}"></script>
 </body>
@@ -140,12 +150,15 @@ def conn(a=.5, b=.5):
     return f'<div class="conn" data-from="{a}" data-to="{b}"></div>'
 
 def contact(label, short, h, text, btn='Start a conversation'):
-    return f"""<section class="panel partner contact" id="contact">
-  <div class="eclipse" aria-hidden="true"></div>
+    return f"""<section class="panel contact" id="contact">
+  <div class="rglow" aria-hidden="true"></div>
+  <img class="rib3d" src="{u('assets/img/ribbon-3d.png')}" alt="" width="700" height="727">
   <div class="meta"><span>{label}</span><span></span><span>{short}</span></div>
-  <div class="cgrid">
+  <div class="cwrap">
     <h2>{h}</h2>
-    <div><p class="lead" style="margin-bottom:24px">{text}</p><a class="pill dark" href="mailto:{CO['email']}"><i></i>{btn}</a><span class="mail">{CO['email']} · {CO['tel_txt']}</span></div>
+    <p class="lead">{text}</p>
+    <div class="cbtns"><a class="pill dark" href="mailto:{CO['email']}">{ic('mail')}{btn}</a><a class="pill glass" href="tel:{CO['tel']}">{ic('phone')}{CO['tel_txt']}</a></div>
+    <span class="mail">{CO['email']}</span>
   </div>
 </section>"""
 
@@ -165,14 +178,14 @@ def page_home():
     for k in ['cgt', 'rad', 'imm']:
         d = P[k]
         pc += f"""<a class="card" href="{u(d['slug'])}">
-<div class="motif">{MOTIF[k]}</div>
+<div class="shot"><img src="{u(f'assets/img/p-{k}.jpg')}" alt="" width="1200" height="800" loading="lazy"></div>
 <div class="num">{d['n']} · {d['tag'].rstrip('.')}</div>
 <h3>{d['name'].replace(' &amp; Therapeutics', '')}</h3>
 <p>{d['blurb']}</p>
 <div class="chips">{''.join(f'<span>{c}</span>' for c in d['chips'])}</div>
 <div class="foot">{d['status']}<span class="go">Explore →</span></div></a>"""
     pc += f"""<a class="card" href="{u('radiq/')}">
-<div class="vthumb"><img src="{u('assets/img/mri-split.jpg')}" alt="" width="600" height="600" loading="lazy"><span class="split"></span></div>
+<div class="shot"><img src="{u('assets/img/p-radiq.jpg')}" alt="" width="1200" height="800" loading="lazy"></div>
 <div class="num">04 · Intelligent medical imaging</div>
 <h3>Rad<span style="color:var(--teal-d)">IQ</span></h3>
 <p>AI enhancement, reconstruction and analysis for medical images. Our own software brand.</p>
@@ -180,12 +193,12 @@ def page_home():
 <div class="foot">{RD}<span class="go">Visit RadIQ →</span></div></a>"""
     chips = ''.join(f'<span>{c}</span>' for c in ['Feasibility &amp; sites', 'Investigator partnerships', 'Trial coordination', 'Regulatory &amp; ethics', 'CRO / CDMO', 'Entering India'])
     pc += f"""<div class="card wide">
-<div class="wv">{svg(vis_clin('h'))}</div>
+<div class="wv shot"><img src="{u('assets/img/p-clin.jpg')}" alt="" width="1200" height="800" loading="lazy"></div>
 <div class="wb"><div class="num">05 · Your development partner in India</div>
 <h3>Clinical Research &amp; Development</h3>
 <p>For global biotechnology and pharmaceutical innovators running clinical programmes in India: sites, investigators, coordination and regulatory support.</p>
 <div class="chips">{chips}</div>
-<div class="foot">{OF}<a class="pill dark sm" href="{u('clinical-research/')}"><i></i>Plan a study in India</a></div></div></div>"""
+<div class="foot">{OF}<a class="pill dark sm" href="{u('clinical-research/')}">{ic("arrow")}Plan a study in India</a></div></div></div>"""
     A = ['Clinical research and trial facilitation', 'Clinical development services', 'Technology partnerships', 'Licensing and distribution', 'Research and development collaborations', 'Software licensing and subscriptions', 'Technology and project management services']
     B = ['Proprietary cell and gene therapies', 'Radiopharmaceutical molecules and technologies', 'Immunotherapy drugs and biologics', 'RadIQ imaging software and AI algorithms', 'Licensing, commercialisation and manufacturing of our technologies']
     rows = [('cgt', 'CAR-T, NK-cell and TIL approaches, designed for affordability.'), ('rad', 'Radioligands, targeted alpha and beta therapies, theranostics.'), ('imm', 'Antibodies, biologics and combination approaches.'), ('radiq', 'AI enhancement and reconstruction for medical imaging.')]
@@ -215,7 +228,7 @@ def page_home():
     <b>Our focus</b>
     <p>Advanced therapies, AI imaging and clinical development, built to make cancer care precise and accessible.</p>
   </div>
-  <a class="pill glass discover" href="#vision"><i></i>Discover more</a>
+  <a class="pill glass discover" href="#vision">{ic("down")}Discover more</a>
   <button class="motionbtn" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2v8M9 2v8" stroke="currentColor" stroke-width="2"/></svg><span>Pause motion</span></button>
 </header>
 
@@ -300,10 +313,11 @@ def page_platform(k):
 <main class="page" id="main">
 {cr}
 <header class="panel phero">
+  <div class="fig" id="platFig" data-kind="{k}"></div>
   <div class="meta"><span>Innovation platform {d['n']}</span><span>{d['name']}</span><span>[ {d['n']} / 05 ]</span></div>
   <div class="pin{' flip' if flip else ''}">
     <div><h1>{d['h1']}</h1><div class="tagl">{d['tag']}</div><p class="lead">{d['focus']}</p><div class="stat">{d['status']}</div></div>
-    <div class="vis">{svg(d['vis'](), 'v-' + k, d['label'])}</div>
+    <div class="vis"><div class="vbox" role="img" aria-label="{d['label']}"><img class="fb" src="{u(f'assets/img/p-{k}.jpg')}" alt="" width="1200" height="800"></div></div>
   </div>
 </header>
 
@@ -392,10 +406,9 @@ def page_platforms():
     cards = ''
     for k in ORDER:
         d = P[k]
-        vis = {'cgt': vis_cgt, 'rad': vis_radio, 'imm': vis_immuno, 'clin': vis_clin}.get(k)
-        art = svg(vis('o' + k)) if vis else f'<div class="vthumb" style="width:100%"><img src="{u("assets/img/mri-split.jpg")}" alt="" width="600" height="600" loading="lazy"><span class="split"></span></div>'
+        art = f'<img src="{u(f"assets/img/p-{k}.jpg")}" alt="" width="1200" height="800" loading="lazy">'
         st = OF if k == 'clin' else RD
-        cards += f'<a class="card" href="{u(d["slug"])}"><div class="motif" style="height:200px">{art}</div><div class="num">{d["n"]}</div><h3>{d["name"]}</h3><p>{d["focus"]}</p><div class="foot">{st}<span class="go">Explore →</span></div></a>'
+        cards += f'<a class="card" href="{u(d["slug"])}"><div class="shot">{art}</div><div class="num">{d["n"]}</div><h3>{d["name"]}</h3><p>{d["focus"]}</p><div class="foot">{st}<span class="go">Explore →</span></div></a>'
     steps = ['Discover', 'Develop', 'Validate', 'Commercialise', 'Patients']
     return head('Innovation Platforms · Global CanCare Innovations',
                 'The five innovation platforms of Global CanCare Innovations: cell and gene therapy, radiopharmaceuticals, immunotherapy and therapeutics, RadIQ AI imaging, and clinical research and development in India.',
@@ -427,7 +440,7 @@ def page_projects():
 <div class="now"><div><h1 style="font-size:clamp(44px,5.2vw,76px);line-height:1.02">What we're<br><span class="soft">working on now.</span></h1><p class="lead" style="margin-top:20px">The areas our teams are actively researching and developing today. Project pages will follow as each programme matures.</p></div><div class="nrows">{nr}</div></div></section>
 {conn(.5, .5)}
 <section class="panel off-r3 rv"><div class="meta"><span>Also offered today</span></div>
-<div class="two"><h2 class="h2s" style="margin:0">Clinical development<br><span class="soft">in India.</span></h2><div><p class="lead" style="max-width:none">Alongside our own research, we support global innovators running clinical programmes in India: feasibility, sites, investigators, coordination and regulatory support.</p><p style="margin-top:20px"><a class="pill dark" href="{u('clinical-research/')}"><i></i>Clinical Research &amp; Development</a></p></div></div></section>
+<div class="two"><h2 class="h2s" style="margin:0">Clinical development<br><span class="soft">in India.</span></h2><div><p class="lead" style="max-width:none">Alongside our own research, we support global innovators running clinical programmes in India: feasibility, sites, investigators, coordination and regulatory support.</p><p style="margin-top:20px"><a class="pill dark" href="{u('clinical-research/')}">{ic("arrow")}Clinical Research &amp; Development</a></p></div></div></section>
 {conn(.6, .5)}
 {contact('Contact us', 'Projects', 'Interested in<br><span class="soft">a programme?</span>', 'Research collaborations, co-development, licensing or investment: tell us which programme, and the right person replies.')}
 </main>
@@ -464,7 +477,7 @@ def page_about():
 <div class="two c64"><h2 class="h2s" style="margin:0">From idea<br><span class="soft">to patient.</span></h2><div>{st}</div></div></section>
 {conn(.4, .5)}
 <section class="panel rv" id="contact"><div class="meta"><span>Company information</span><span></span><span>[ 05 / 05 ]</span></div>
-<div class="two c46"><div><h2 class="h2s" style="margin:0">Who we<br><span class="soft">are, on paper.</span></h2><p class="lead" style="margin:18px 0 24px">Registered under the Companies Act, 2013.</p><a class="pill dark" href="mailto:{CO['email']}"><i></i>{CO['email']}</a></div>
+<div class="two c46"><div><h2 class="h2s" style="margin:0">Who we<br><span class="soft">are, on paper.</span></h2><p class="lead" style="margin:18px 0 24px">Registered under the Companies Act, 2013.</p><a class="pill dark" href="mailto:{CO['email']}">{ic("mail")}{CO['email']}</a></div>
 <div class="facts" style="border-bottom:1px solid var(--line)">{ff}</div></div></section>
 </main>
 """ + footer()
@@ -523,10 +536,7 @@ def page_legal(path):
 POSTS = [('cgt', 'Cell &amp; Gene Therapy', 'What CAR-T cell therapy is, in plain words', '5 min'), ('radiq', 'RadIQ', 'Why faster, low-dose scans need smarter software', '4 min'), ('clin', 'Clinical R&amp;D', 'Running a clinical trial in India: a first guide for global innovators', '8 min'), ('rad', 'Radiopharmaceuticals', 'Alpha and beta: two ways to deliver targeted radiation', '5 min'), ('imm', 'Immunotherapy', 'Antibodies, biologics and why affordability matters', '6 min')]
 
 def thumb(k):
-    if k == 'radiq':
-        return f'<div class="vthumb" style="height:170px"><img src="{u("assets/img/mri-split.jpg")}" alt="" width="600" height="600" loading="lazy"></div>'
-    vis = {'cgt': vis_cgt, 'rad': vis_radio, 'imm': vis_immuno, 'clin': vis_clin}[k]
-    return f'<div class="motif" style="height:170px;border-radius:12px;background:linear-gradient(160deg,#f7fbfa,#e4efed)">{svg(vis("b" + k))}</div>'
+    return f'<div class="shot"><img src="{u(f"assets/img/p-{k}.jpg")}" alt="" width="1200" height="800" loading="lazy"></div>'
 
 def page_blog():
     cards = ''.join(f'<a class="card" href="{u("blog/theranostics-explained/")}">{thumb(k)}<div class="num" style="margin-top:6px">{c}</div><b style="font-weight:400;font-size:21px;letter-spacing:-.02em;line-height:1.25">{t}</b><span style="font-size:13px;color:var(--mute);margin-top:auto">Date · {m} read</span></a>' for k, c, t, m in POSTS)
@@ -548,7 +558,7 @@ def page_article():
 <header class="panel phero"><div class="meta"><span>Radiopharmaceuticals · Explainer</span><span>Template with sample text</span><span>6 min read</span></div>
 <div class="pin"><div><h1>Theranostics, explained</h1><div class="tagl">One molecule to find the cancer, and the same molecule to treat it.</div>
 <p class="lead" style="font-size:13px;line-height:1.7">By the Global CanCare Innovations team<br>Medically reviewed by name, qualification<br>Published date · Last reviewed date</p></div>
-<div class="vis">{svg(vis_radio('a'))}</div></div></header>
+<div class="vis"><div class="shot" style="width:100%"><img src="{u('assets/img/p-rad.jpg')}" alt="" width="1200" height="800"></div></div></div></header>
 {conn(.5, .4)}
 <section class="panel off-l2"><div class="meta"><span>Article</span></div>
 <article class="prose" style="margin:30px auto 0">
@@ -566,7 +576,7 @@ def page_404():
 <main class="page" id="main">
 <section class="panel phero" style="min-height:0"><div class="meta"><span>404</span><span></span><span>Not found</span></div>
 <div style="padding:120px clamp(20px,6vw,80px) 80px;position:relative;z-index:2"><h1 style="font-size:clamp(64px,9vw,120px);line-height:.95">Off target.</h1><div class="tagl">This page does not exist, or has moved.</div>
-<p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="pill dark" href="{u('')}"><i></i>Back to home</a><a class="pill glass" href="{u('platforms/')}"><i></i>Our platforms</a></p></div></section>
+<p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="pill dark" href="{u('')}">{ic("arrow")}Back to home</a><a class="pill glass" href="{u('platforms/')}">{ic("arrow")}Our platforms</a></p></div></section>
 {conn(.5, .5)}
 {contact('Contact us', '404', 'Looking for<br><span class="soft">something?</span>', 'Tell us what you were looking for and we will point you to it.', 'Email us')}
 </main>
