@@ -9,9 +9,9 @@ import os, sys, json, re, shutil, posixpath
 sys.path.insert(0, os.path.dirname(__file__))
 from site_parts import CO, ADDRESS, VISION, RD, OF, UD, P, ORDER, MOTIF, svg, vis_cgt, vis_radio, vis_immuno, vis_clin
 
-LAUNCH = False          # remove noindex everywhere
-LEGAL_REVIEWED = False  # hide the "draft for legal review" banners
-V = '21'                # cache-busting tag for css/js
+LAUNCH = True           # remove noindex everywhere
+LEGAL_REVIEWED = True  # hide the "draft for legal review" banners
+V = '22'                # cache-busting tag for css/js
 SITE = 'https://cancareinnovations.com/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'prod'
