@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://cancareinnovations.com/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://cancareinnovations.com/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://cancareinnovations.com/about/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/platforms/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/platforms/cell-gene-therapy/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/platforms/radiopharmaceuticals/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/platforms/immunotherapy/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/radiq/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/clinical-research/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/projects/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cancareinnovations.com/privacy/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://cancareinnovations.com/terms/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://cancareinnovations.com/medical-disclaimer/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://cancareinnovations.com/accessibility/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /tools/
+Disallow: /blog/
 
 User-agent: GPTBot
 Allow: /

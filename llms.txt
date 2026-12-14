@@ -1,15 +1,19 @@
 # Global CanCare Innovations
 
-> Global CanCare Innovations is a precision-oncology research company. It develops engineered immune-cell therapies (NK cells, CAR-NK and CAR-T, with a focus on solid tumours) and targeted radiopharmaceuticals for cancer diagnosis, therapy and theranostics, built on a shared backbone of discovery, clinical access and manufacturing.
+> Global CanCare Innovations Private Limited (CIN U72100MP2026PTC087812, Bhopal, India) is a life sciences, healthcare technology and clinical development company. It works across five innovation platforms, with one aim: to make the next generation of cancer care more accessible and affordable.
 
-Two frontiers, one platform:
+Status: all research platforms are in research and development; no product is approved or commercially available. Clinical Research & Development is a service offered today.
 
-- Engineered immunity (cell & gene therapy): living immune cells re-engineered to recognise solid tumours. Programs: an NK-cell platform; CAR-NK and CAR-T for solid tumours; next-generation cell therapies (exploratory).
-- Precision radiation (radiopharmaceuticals): molecules that seek out a tumour, reveal it on imaging and treat it. Programs: targeted radioligand discovery; theranostic pairs that pair diagnosis with treatment.
+## Innovation platforms
 
-The company works with pharmaceutical companies, research institutions and investors through licensing, co-development, and research and manufacturing services. Regions: Singapore, India and China.
+- [Cell & Gene Therapy](https://cancareinnovations.com/platforms/cell-gene-therapy/): CAR-T, NK-cell and TIL therapies, next-generation and affordable cellular therapies, GMP manufacturing partnerships. In research and development.
+- [Radiopharmaceuticals](https://cancareinnovations.com/platforms/radiopharmaceuticals/): isotope and cyclotron technology, radioligand discovery, targeted alpha and beta therapies, theranostics, radiochemistry. In research and development.
+- [Immunotherapy & Therapeutics](https://cancareinnovations.com/platforms/immunotherapy/): immunotherapy drugs, monoclonal antibodies and biologics, combination approaches, licensing. In research and development.
+- [RadIQ](https://cancareinnovations.com/radiq/): proprietary AI medical imaging software for CT, MRI, X-ray and mammography: enhancement, reconstruction, AI-assisted analysis. Under development; not for clinical use until cleared.
+- [Clinical Research & Development](https://cancareinnovations.com/clinical-research/): India development partner for global innovators: feasibility and sites, investigator partnerships, trial coordination, regulatory and ethics coordination, CRO/CDMO partnerships. Service offered.
 
-## Links
+## Company
 
-- [Website](https://cancareinnovations.com/): vision, research frontiers and core research pipeline
-- [Contact](mailto:info@globalcancare.com): partnership and investor enquiries
+- [About us](https://cancareinnovations.com/about/): vision, mission, principles, approach (Discover, Develop, Validate, Commercialise) and company information.
+- [Projects](https://cancareinnovations.com/projects/): areas currently in research and development.
+- Contact: info@globalcancare.com, +91 97555 04005.
